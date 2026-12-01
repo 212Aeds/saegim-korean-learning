@@ -43,3 +43,16 @@ test('free hosted reservations use persistent atomic limits and fail closed with
  assert.equal((await usage.allowFreeInference('00000000-0000-4000-8000-000000000001')).allowed,true);assert.match(calls[0].sql,/reserve_tutor_request/);assert.doesNotMatch(calls[0].sql,/spend/);reason='account-limit';assert.equal((await usage.allowFreeInference('00000000-0000-4000-8000-000000000001')).reason,'account-limit');assert.equal((await usage.allowFreeInference('invalid')).allowed,false);
  const broken=new ProviderUsageService({query:async()=>{throw Error('offline')}});assert.equal((await broken.allowFreeInference('00000000-0000-4000-8000-000000000001')).allowed,false);
 });
+
+test('hosted tutor uses the supported Qwen successor with bounded low-effort generation',async()=>{
+ const old={...process.env},fetch=global.fetch;let request;
+ try{
+ Object.assign(process.env,{CLOUDFLARE_ACCOUNT_ID:'a'.repeat(32),CLOUDFLARE_API_TOKEN:'fixture',CLOUDFLARE_FREE_PLAN_CONFIRMED:'true',TUTOR_PROVIDER:'cloudflare',PAID_FEATURES_ENABLED:'false'});
+ const {OpenRouterTutorProvider}=require('../apps/api/src/tutor/tutor-provider.ts');
+ const reply={explanation:'김밥은 어때요? 좋아하는 음식이 뭐예요?',hint:'How about gimbap? What food do you like?',nextExercise:'Name a food you like.'};
+ global.fetch=async(url,options)=>{request={url,body:JSON.parse(options.body)};return new Response(JSON.stringify({success:true,result:{choices:[{finish_reason:'stop',message:{content:JSON.stringify(reply)}}]}}));};
+ assert.deepEqual(await new OpenRouterTutorProvider().answer({question:'Order lunch',lessonContext:'',conversation:{messages:[{role:'user',content:'Order lunch'}],level:'basic',consent:true}}),reply);
+ assert.ok(request.url.endsWith('/ai/run/@cf/qwen/qwen3.8-27b'));assert.equal(request.body.reasoning_effort,'low');assert.equal(request.body.max_completion_tokens,1500);assert.equal(request.body.stream,false);
+ assert.equal(request.body.response_format.type,'json_schema');assert.equal(process.env.PAID_FEATURES_ENABLED,'false');
+ }finally{global.fetch=fetch;process.env=old;}
+});

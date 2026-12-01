@@ -1,5 +1,5 @@
 import {recordProviderResult} from "./provider-health";
-const models = { tutor: "@cf/qwen/qwen3-30b-a3b-fp8", whisper: "@cf/openai/whisper-large-v3-turbo" } as const;
+const models = { tutor: "@cf/qwen/qwen3.8-27b", whisper: "@cf/openai/whisper-large-v3-turbo" } as const;
 export const usesCloudflareTutor = () => process.env.TUTOR_PROVIDER === "cloudflare";
 export const usesCloudflareSpeech = () => process.env.SPEECH_PROVIDER === "cloudflare";
 export function cloudflareAvailable() {
