@@ -1,3 +1,4 @@
+import {lessons} from "./curriculum";
 import { recommendedLessons, type LearningProfile } from "./learning-profile";
 
 const guidance: Record<LearningProfile["level"], { levelLabel: string; guidance: string }> = {
@@ -10,8 +11,10 @@ const guidance: Record<LearningProfile["level"], { levelLabel: string; guidance:
 
 export function personalizedToday(profile: LearningProfile, completed: string[]) {
   const eligible = recommendedLessons(completed, profile);
+  const lastCompletedId = completed.findLast(id => lessons.some(lesson => lesson.id === id));
   return {
     ...guidance[profile.level],
+    practiced: lessons.find(lesson => lesson.id === lastCompletedId) ?? null,
     interests: profile.reasons.map(reason => reason === "work-study" ? "work & study" : reason).join(", "),
     next: eligible[0] ?? null,
     alternatives: eligible.slice(1, 3),

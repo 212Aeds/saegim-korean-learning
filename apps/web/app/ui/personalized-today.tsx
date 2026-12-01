@@ -3,6 +3,7 @@ import type { LearningProfile } from "../learning-profile";
 import { personalizedToday } from "../personalized-today";
 import styles from "./personalized-today.module.css";
 import {StudyIllustration} from "./study-illustration";
+import {LessonPreview} from "./lesson-preview";
 
 export function PersonalizedToday({ profile, completed, dailyMinutes, dueCount, missedCount, onMissed, onRecap, onLesson, onReview, onSettings, onShowDashboard }: {
   missedCount:number;
@@ -27,6 +28,7 @@ export function PersonalizedToday({ profile, completed, dailyMinutes, dueCount, 
       {next && <>
         <p className={styles.note}>{next.category} · About {next.minutes} minutes · Based on your selected level and completed lessons.</p>
         <button type="button" className="button button-dark" onClick={() => onLesson(next)}>{completed.length ? "Continue learning" : "Start learning"}<span className="sr-only">: {next.title}</span></button>
+        <LessonPreview lesson={next}/>
         {next.minutes > dailyMinutes && <p className={styles.note}>This lesson is longer than your daily goal. You can take a break when you need to.</p>}
       </>}
     </div>
@@ -43,7 +45,7 @@ export function PersonalizedToday({ profile, completed, dailyMinutes, dueCount, 
       <summary>Other lessons ready for you</summary>
       <ul>{plan.alternatives.map(lesson => <li key={lesson.id}><div><strong>{lesson.title}</strong><p>{lesson.detail}</p></div><button type="button" className="button button-quiet" onClick={() => onLesson(lesson)}>Start<span className="sr-only"> {lesson.title}</span></button></li>)}</ul>
     </details>}
-    {completed.length>0&&<details className={styles.alternatives}><summary>Check what I remember</summary><p>Your optional recap quiz uses completed lessons, with no timer or streak penalty.</p><button type="button" className="button button-quiet" onClick={onRecap}>Open my learning recap</button></details>}
+    {plan.practiced&&<details className={styles.alternatives}><summary>Check what I remember</summary><p><strong>Completed practice: {plan.practiced.title}.</strong> {plan.practiced.briefing?.focus ?? plan.practiced.detail}</p><p>Your optional recap quiz uses completed lessons, with no timer or streak penalty.</p><button type="button" className="button button-quiet" onClick={onRecap}>Open my learning recap</button></details>}
     <div className={styles.footer}><button type="button" className="text-link" onClick={onShowDashboard}>Show the full Today dashboard</button><p className={styles.note}>All sections remain available in navigation.</p></div>
   </section>;
 }

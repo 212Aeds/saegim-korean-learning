@@ -54,6 +54,7 @@ test('focused controls open the selected lesson, settings, review and full dashb
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText, { exports, require(id) {
     if (id === '../personalized-today') return { personalizedToday };
+    if (id === './lesson-preview') return { LessonPreview: () => null };
     if (id === './study-illustration') return { StudyIllustration: () => null };
     if (id.endsWith('.css')) return { default: {} };
     return require(id);
@@ -76,4 +77,12 @@ test('focused controls open the selected lesson, settings, review and full dashb
   assert.ok(!noDue.some(n => n.type === 'button' && n.props.children === 'Review instead'));
   const finished = nodes(exports.PersonalizedToday({ ...props, completed: lessons.map(l => l.id) }));
   assert.ok(!finished.some(n => n.type === 'button' && Array.isArray(n.props.children) && n.props.children[0] === 'Start '));
+});
+
+test('practice evidence ignores stale IDs and uses only genuinely completed lessons',()=>{
+ const profile={level:'basic',reasons:['family']};
+ assert.equal(personalizedToday(profile,['unknown']).practiced,null);
+ const complete=[lessons[0].id,'unknown'];const before=JSON.stringify(complete);
+ assert.equal(personalizedToday(profile,complete).practiced.id,lessons[0].id);
+ assert.equal(JSON.stringify(complete),before);
 });

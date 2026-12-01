@@ -83,7 +83,7 @@ export function ServerSpeechPractice({ korean, expectedRomanization, onResult, s
   async function listen() {
     if(busy.current)return;
     busy.current=true;const attempt=++version.current;setState("playing");setNotice("Preparing Korean audio…");
-    try {const result=await playElevenLabsKorean(korean,voice,pace,{waitForEnd:true,consistentVoice:true,naturalOnly:true});
+    try {const result=await playElevenLabsKorean(korean,voice,pace,{waitForEnd:true,consistentVoice:true,naturalOnly:true,onPlaybackStart:()=>{if(attempt===version.current)setNotice("Playing Korean… Listen, then try the phrase.");}});
       if(attempt===version.current)setNotice(result.played?"Your turn. Tap Speak, then say the phrase.":"Audio could not start. Tap Listen to try again, or write your answer.");
     }catch{if(attempt===version.current)setNotice("Audio could not start. Try again or write your answer.");}
     finally{if(attempt===version.current){busy.current=false;setState("ready");}}
@@ -118,7 +118,7 @@ export function ServerSpeechPractice({ korean, expectedRomanization, onResult, s
       <div className="speech-input-meter-label"><span>{state==="listening"?level>=3?"Sound reaching your mic":seconds<2?"Listening · speak naturally":"Listening for your voice · try moving closer":state==="starting"?"Opening microphone…":state==="checking"?"Recording finished · checking wording":heard?"Recording checked · microphone released":!ready?connecting?"Connecting speech service…":"Speech unavailable · writing is ready":"Ready to record"}</span>{state==="listening" && <strong>{seconds}s / 30s</strong>}</div>
       <meter min={0} max={100} value={level} aria-label="Microphone input level" />
       <div className="speech-practice-actions">
-        {variant!=="lesson-speaking" && <button type="button" className="button button-soft" disabled={active} onClick={()=>void listen()}><SpeakerHigh size={18}/>{state==="playing"?"Playing Korean…":"Listen"}</button>}
+        {variant!=="lesson-speaking" && <button type="button" className="button button-soft" disabled={active} onClick={()=>void listen()}><SpeakerHigh size={18}/>{state==="playing"?notice.startsWith("Preparing")?"Preparing audio…":"Playing Korean…":"Listen"}</button>}
         <button type="button" className="button button-dark" disabled={!ready||(active&&state!=="listening"&&state!=="playing")} onClick={state==="listening"?()=>finish.current?.():()=>void start()}>{state==="listening"?<Stop size={18}/>:<Microphone size={18}/>} {state==="listening"?"Stop & check":state==="starting"?"Opening mic…":state==="checking"?"Checking…":heard?"Try speaking again":"Speak Korean"}</button>
         {active && <button type="button" className="button button-quiet" onClick={()=>cancel()}>{state==="playing"?"Stop audio":"Cancel"}</button>}
       </div>

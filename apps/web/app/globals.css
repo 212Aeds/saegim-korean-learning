@@ -356,3 +356,9 @@
 .conversation-audio-player{flex-basis:100%;min-width:0;}
 .conversation-audio-player audio{display:block;width:100%;min-height:44px;margin-top:8px;}
 .chat-message-korean{display:block;font-size:20px;line-height:1.6;margin:12px 0}.chat-message-content .conversation-roman{display:block}.chat-message-replay{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;cursor:pointer}.chat-message-replay:focus-visible{outline:2px solid #344c30;outline-offset:6px;border-radius:8px}.chat-message-replay:disabled{cursor:default;opacity:1}@media(max-width:700px){.chat-message-korean{font-size:18px}}
+
+/* Optional lesson context stays quiet until the learner opens it. */
+.lesson-preview{margin:16px 0;border-top:1px solid #dce1d6;padding-top:8px;max-width:100%;overflow-wrap:anywhere}
+.lesson-preview summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
+.lesson-preview p{line-height:1.65;font-size:.94rem;max-width:65ch}
+.lesson-preview summary:focus-visible{outline:3px solid #a35134;outline-offset:3px;border-radius:4px}

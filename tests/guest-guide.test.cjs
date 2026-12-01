@@ -5,5 +5,5 @@ const {FeatureGuide}=require('../apps/web/app/ui/feature-guide.tsx'),{GuestLearn
 test('guide gives guests controls they actually have and preserves microphone guidance for accounts',()=>{
  const view=guest=>renderToStaticMarkup(React.createElement(GuestLearningContext.Provider,{value:guest},React.createElement(FeatureGuide,{sections:[],onNavigate(){},onSettings(){}})));
  const guest=view(true);assert.match(guest,/without an email/);assert.match(guest,/No microphone upload is needed/);assert.doesNotMatch(guest,/then tap Speak/);
- const account=view(false);assert.match(account,/then tap Speak/);assert.match(account,/3, 5, or 10 seconds/);assert.doesNotMatch(account,/No microphone upload is needed/);
+ const account=view(false);assert.match(account,/then tap Speak/);assert.match(account,/Tap Stop &amp; check when you finish/);assert.doesNotMatch(account,/3, 5, or 10 seconds/);assert.doesNotMatch(account,/No microphone upload is needed/);
 });
